@@ -1,7 +1,34 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 export default function Contact() {
   const [sent, setSent] = useState(false);
+  const [apiStatus, setApiStatus] = useState("Checking backend connection...");
+
+  useEffect(() => {
+    let active = true;
+
+    fetch("/api/status")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("The API returned an unsuccessful response.");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        if (active) {
+          setApiStatus(data.message);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setApiStatus("Backend unavailable. Start it with npm run dev:backend.");
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -29,6 +56,7 @@ export default function Contact() {
             <span className="contact-arrow" aria-hidden="true">↗</span>
           </a>
           <div className="contact-hours"><span className="status-dot" /> Student support is here Monday–Friday, 9am–5pm</div>
+          <p className="contact-api-status" role="status">{apiStatus}</p>
         </div>
         <form className="portal-form contact-form" onSubmit={handleSubmit}>
           <h2>Send us a message</h2>
